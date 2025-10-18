@@ -1,0 +1,109 @@
+<p-dialog 
+  [(visible)]="visible" 
+  [modal]="true" 
+  [header]="model?.id ? '✏️ Edit Employee' : '➕ Add New Employee'" 
+  [style]="{width: '600px'}"
+  [draggable]="false"
+  [resizable]="false">
+  
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="fullName">👤 Full Name *</label>
+      <span class="p-input-icon-left w-full">
+        <i class="pi pi-user"></i>
+        <input 
+          pInputText 
+          id="fullName"
+          [formControl]="$any(f['fullName'])" 
+          placeholder="Enter full name"
+          class="w-full">
+      </span>
+      <small class="p-error" *ngIf="f['fullName'].invalid && f['fullName'].touched">
+        <i class="pi pi-exclamation-circle"></i> Full name is required
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="department">🏢 Department *</label>
+      <p-dropdown 
+        id="department"
+        [options]="departments" 
+        [formControl]="$any(f['department'])"
+        placeholder="Select department"
+        styleClass="w-full">
+        <ng-template pTemplate="selectedItem" let-option>
+          <div class="flex items-center gap-2" *ngIf="option">
+            <i class="pi pi-building"></i>
+            <span>{{option}}</span>
+          </div>
+        </ng-template>
+      </p-dropdown>
+      <small class="p-error" *ngIf="f['department'].invalid && f['department'].touched">
+        <i class="pi pi-exclamation-circle"></i> Department is required
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="jobTitle">💼 Job Title *</label>
+      <span class="p-input-icon-left w-full">
+        <i class="pi pi-briefcase"></i>
+        <input 
+          pInputText 
+          id="jobTitle"
+          [formControl]="$any(f['jobTitle'])" 
+          placeholder="Enter job title"
+          class="w-full">
+      </span>
+      <small class="p-error" *ngIf="f['jobTitle'].invalid && f['jobTitle'].touched">
+        <i class="pi pi-exclamation-circle"></i> Job title is required
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="salary">💰 Salary *</label>
+      <p-inputNumber 
+        id="salary"
+        [formControl]="$any(f['salary'])" 
+        mode="currency" 
+        currency="USD" 
+        [min]="0"
+        placeholder="Enter salary"
+        styleClass="w-full">
+      </p-inputNumber>
+      <small class="p-error" *ngIf="f['salary'].invalid && f['salary'].touched">
+        <i class="pi pi-exclamation-circle"></i> Salary must be a positive number
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="hireDate">📅 Hire Date *</label>
+      <p-calendar 
+        id="hireDate"
+        [formControl]="$any(f['hireDate'])" 
+        dateFormat="yy-mm-dd"
+        [showIcon]="true"
+        placeholder="Select hire date"
+        styleClass="w-full"
+        iconDisplay="input">
+      </p-calendar>
+      <small class="p-error" *ngIf="f['hireDate'].invalid && f['hireDate'].touched">
+        <i class="pi pi-exclamation-circle"></i> Hire date is required
+      </small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="Cancel" 
+      icon="pi pi-times" 
+      (onClick)="close()" 
+      severity="secondary"
+      [text]="true">
+    </p-button>
+    <p-button 
+      label="Save" 
+      icon="pi pi-check" 
+      (onClick)="save()">
+    </p-button>
+  </ng-template>
+</p-dialog>

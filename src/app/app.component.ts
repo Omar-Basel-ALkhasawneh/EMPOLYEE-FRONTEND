@@ -9,4 +9,6 @@ import { RouterOutlet } from '@angular/router';
 })
 export class AppComponent {
   title = 'employee-app';
+  
+  open(url: string) { window.open(url, '_blank'); }
 }

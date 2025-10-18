@@ -1,0 +1,161 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="container">
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1>Employee Management</h1>
+            <p>Manage your team members and their information</p>
+          </div>
+          <p-button label="Add Employee" icon="pi pi-plus" (onClick)="openCreate()"></p-button>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="filter-section">
+      <div style="flex: 1; min-width: 250px;">
+        <label class="filter-label">Search</label>
+        <span class="p-input-icon-left" style="width: 100%;">
+          <i class="pi pi-search"></i>
+          <input pInputText [(ngModel)]="search" (keyup.enter)="page=1;load()" placeholder="Search employees..." style="width: 100%;">
+        </span>
+      </div>
+      
+      <div style="min-width: 200px;">
+        <label class="filter-label">Department</label>
+        <p-dropdown 
+          [options]="departments" 
+          [(ngModel)]="department" 
+          (onChange)="page=1;load()" 
+          placeholder="All Departments"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full">
+          <ng-template pTemplate="item" let-option>
+            <div class="dept-item" [ngClass]="'dept-' + option.value.toLowerCase()">
+              <i class="pi pi-building"></i>
+              <span>{{option.label}}</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+      </div>
+      
+      <div style="min-width: 200px;">
+        <label class="filter-label">Job Title</label>
+        <p-dropdown 
+          [options]="[
+            {label: 'Software Engineer', value: 'Software Engineer'},
+            {label: 'HR Manager', value: 'HR Manager'},
+            {label: 'Accountant', value: 'Accountant'}
+          ]" 
+          [(ngModel)]="jobTitle" 
+          (onChange)="page=1;load()" 
+          placeholder="All Job Titles"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full">
+          <ng-template pTemplate="item" let-option>
+            <div class="job-item" [ngClass]="'job-' + option.value.toLowerCase().replace(' ', '-')">
+              <i class="pi pi-briefcase"></i>
+              <span>{{option.label}}</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+      </div>
+      
+      <div style="align-self: flex-end;">
+        <p-button label="Filter" icon="pi pi-filter" (onClick)="page=1;load()"></p-button>
+      </div>
+      
+      <div style="align-self: flex-end;">
+        <p-button label="Show All" icon="pi pi-list" (onClick)="clearFilters()" severity="secondary"></p-button>
+      </div>
+      
+      <span class="ml-auto font-bold" style="align-self: flex-end; padding-bottom: 0.5rem;">Total: {{total}}</span>
+    </div>
+
+    <p-table 
+      [value]="employees" 
+      [paginator]="true" 
+      [rows]="pageSize" 
+      [totalRecords]="total"
+      [rowsPerPageOptions]="[5,10,20]"
+      [lazy]="true"
+      (onPage)="page=$event.first/$event.rows+1; pageSize=$event.rows; load()"
+      styleClass="p-datatable-striped"
+      [tableStyle]="{'min-width': '50rem'}">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="fullName" (click)="onSort('fullName'); $event.stopPropagation()">
+            Full Name <p-sortIcon field="fullName"></p-sortIcon>
+          </th>
+          <th pSortableColumn="department" (click)="onSort('department'); $event.stopPropagation()">
+            Department <p-sortIcon field="department"></p-sortIcon>
+          </th>
+          <th pSortableColumn="jobTitle" (click)="onSort('jobTitle'); $event.stopPropagation()">
+            Job Title <p-sortIcon field="jobTitle"></p-sortIcon>
+          </th>
+          <th pSortableColumn="salary" (click)="onSort('salary'); $event.stopPropagation()" class="text-right">
+            Salary <p-sortIcon field="salary"></p-sortIcon>
+          </th>
+          <th pSortableColumn="hireDate" (click)="onSort('hireDate'); $event.stopPropagation()">
+            Hire Date <p-sortIcon field="hireDate"></p-sortIcon>
+          </th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="body" let-employee>
+        <tr>
+          <td class="font-bold">{{employee.fullName}}</td>
+          <td>
+            <p-tag 
+              [value]="employee.department" 
+              [severity]="employee.department === 'HR' ? 'warning' : employee.department === 'IT' ? 'info' : employee.department === 'Finance' ? 'success' : 'secondary'">
+            </p-tag>
+          </td>
+          <td>{{employee.jobTitle}}</td>
+          <td class="text-right font-bold">${{employee.salary | number:'1.2-2'}}</td>
+          <td>{{employee.hireDate | date:'MMM dd, yyyy'}}</td>
+          <td class="text-center">
+            <p-button 
+              icon="pi pi-pencil" 
+              [rounded]="true" 
+              [text]="true" 
+              severity="info"
+              (onClick)="openEdit(employee)">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              [rounded]="true" 
+              [text]="true" 
+              severity="danger"
+              (onClick)="confirmDelete(employee)">
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center" style="padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <div style="font-size: 1.2rem; color: #64748b;">No employees found</div>
+            <p-button label="Add First Employee" icon="pi pi-plus" (onClick)="openCreate()" styleClass="mt-3"></p-button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>
+
+<app-employee-form
+  [(visible)]="showDialog"
+  [model]="editing"
+  (saved)="onSaved()"
+  (closed)="onClosed()">
+</app-employee-form>
